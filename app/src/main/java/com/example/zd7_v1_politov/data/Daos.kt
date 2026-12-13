@@ -35,3 +35,15 @@ interface ClientDao {
     @Delete
     suspend fun deleteClient(client: Client)
 }
+
+@Dao
+interface OrderDao {
+    @Query("SELECT * FROM orders")
+    fun getAllOrders(): Flow<List<Order>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertOrder(order: Order)
+
+    @Delete
+    suspend fun deleteOrder(order: Order)
+}

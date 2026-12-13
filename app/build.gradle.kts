@@ -74,6 +74,11 @@ dependencies {
     androidTestImplementation(platform("androidx.compose:compose-bom:2024.09.00"))
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
 
+
+
+    implementation("androidx.constraintlayout:constraintlayout-compose:1.0.1")
+
+
     implementation("androidx.navigation:navigation-compose:2.7.7")
 
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")

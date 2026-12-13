@@ -25,8 +25,8 @@ data class Client(
 @Entity(
     tableName = "orders",
     foreignKeys = [
-        ForeignKey(entity = Client::class, parentColumns = ["id"], childColumns = ["clientId"]),
-        ForeignKey(entity = Tour::class, parentColumns = ["id"], childColumns = ["tourId"])
+        ForeignKey(entity = Client::class, parentColumns = ["id"], childColumns = ["clientId"], onDelete = ForeignKey.CASCADE),
+        ForeignKey(entity = Tour::class, parentColumns = ["id"], childColumns = ["tourId"], onDelete = ForeignKey.CASCADE)
     ],
     indices = [Index(value = ["clientId"]), Index(value = ["tourId"])]
 )
@@ -36,10 +36,10 @@ data class Order(
     val tourId: Int
 )
 
-// Модели API
 data class Country(
     @SerializedName("name") val name: CountryName?,
     @SerializedName("flags") val flags: CountryFlags?
 )
+
 data class CountryName(@SerializedName("common") val common: String?)
 data class CountryFlags(@SerializedName("png") val png: String?)

@@ -30,5 +30,8 @@ fun AppNavGraph(
         composable("clients") {
             ClientScreen(navController)
         }
+        composable("orders") {
+            OrdersScreen(navController)
+        }
     }
 }

@@ -6,8 +6,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -25,9 +28,10 @@ fun ClientScreen(navController: NavController) {
 
     val clients by db.clientDao().getAllClients().collectAsState(initial = emptyList())
 
-    var showAddDialog by remember { mutableStateOf(false) }
-    var newClientName by remember { mutableStateOf("") }
-    var newClientDiscount by remember { mutableStateOf("") }
+    var showDialog by remember { mutableStateOf(false) }
+    var editingClient by remember { mutableStateOf<Client?>(null) }
+    var clientName by remember { mutableStateOf("") }
+    var clientDiscount by remember { mutableStateOf("") }
 
     Scaffold(
         contentWindowInsets = WindowInsets.safeDrawing,
@@ -43,9 +47,10 @@ fun ClientScreen(navController: NavController) {
         },
         floatingActionButton = {
             FloatingActionButton(onClick = {
-                newClientName = ""
-                newClientDiscount = ""
-                showAddDialog = true
+                editingClient = null
+                clientName = ""
+                clientDiscount = ""
+                showDialog = true
             }) {
                 Icon(Icons.Default.Add, contentDescription = "Add Client")
             }
@@ -60,32 +65,50 @@ fun ClientScreen(navController: NavController) {
                     modifier = Modifier.fillMaxWidth(),
                     elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text(client.fullName, style = MaterialTheme.typography.titleMedium)
-                        Text("Discount: ${client.discount}%", style = MaterialTheme.typography.bodyMedium)
+                    Row(
+                        modifier = Modifier.padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(client.fullName, style = MaterialTheme.typography.titleMedium)
+                            Text("Discount: ${client.discount}%", style = MaterialTheme.typography.bodyMedium)
+                        }
+                        IconButton(onClick = {
+                            editingClient = client
+                            clientName = client.fullName
+                            clientDiscount = client.discount.toString()
+                            showDialog = true
+                        }) {
+                            Icon(Icons.Default.Edit, contentDescription = "Edit")
+                        }
+                        IconButton(onClick = {
+                            scope.launch { db.clientDao().deleteClient(client) }
+                        }) {
+                            Icon(Icons.Default.Delete, contentDescription = "Delete")
+                        }
                     }
                 }
             }
         }
 
-        if (showAddDialog) {
+        if (showDialog) {
             AlertDialog(
-                onDismissRequest = { showAddDialog = false },
-                title = { Text("New Client") },
+                onDismissRequest = { showDialog = false },
+                title = { Text(if (editingClient == null) "New Client" else "Edit Client") },
                 text = {
                     Column {
                         OutlinedTextField(
-                            value = newClientName,
-                            onValueChange = { newClientName = it },
+                            value = clientName,
+                            onValueChange = { clientName = it },
                             label = { Text("Full Name") },
                             singleLine = true
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         OutlinedTextField(
-                            value = newClientDiscount,
+                            value = clientDiscount,
                             onValueChange = { input ->
                                 if (input.all { it.isDigit() } || input.isEmpty()) {
-                                    newClientDiscount = input
+                                    clientDiscount = input
                                 }
                             },
                             label = { Text("Discount (%)") },
@@ -95,18 +118,22 @@ fun ClientScreen(navController: NavController) {
                 },
                 confirmButton = {
                     Button(onClick = {
-                        if (newClientName.isNotBlank() && newClientDiscount.isNotBlank()) {
+                        if (clientName.isNotBlank() && clientDiscount.isNotBlank()) {
+                            val disc = clientDiscount.toIntOrNull() ?: 0
                             scope.launch {
-                                db.clientDao().insertClient(
-                                    Client(fullName = newClientName.trim(), discount = newClientDiscount.toIntOrNull() ?: 0)
-                                )
+                                val current = editingClient
+                                if (current == null) {
+                                    db.clientDao().insertClient(Client(fullName = clientName.trim(), discount = disc))
+                                } else {
+                                    db.clientDao().updateClient(current.copy(fullName = clientName.trim(), discount = disc))
+                                }
                             }
-                            showAddDialog = false
+                            showDialog = false
                         }
-                    }) { Text("Add") }
+                    }) { Text("Save") }
                 },
                 dismissButton = {
-                    Button(onClick = { showAddDialog = false }) { Text("Cancel") }
+                    Button(onClick = { showDialog = false }) { Text("Cancel") }
                 }
             )
         }

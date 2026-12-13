@@ -5,7 +5,6 @@ import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.GET
 
 interface ApiService {
-    // Запрашиваем только нужные поля, чтобы не перегружать память
     @GET("all?fields=name,flags")
     suspend fun getCountries(): List<Country>
 }

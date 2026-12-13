@@ -12,6 +12,7 @@ import kotlinx.coroutines.launch
 abstract class AppDatabase : RoomDatabase() {
     abstract fun tourDao(): TourDao
     abstract fun clientDao(): ClientDao
+    abstract fun orderDao(): OrderDao
 
     companion object {
         @Volatile
@@ -40,6 +41,10 @@ abstract class AppDatabase : RoomDatabase() {
                                 dbInstance.clientDao().insertClient(Client(fullName = "John Doe", discount = 5))
                                 dbInstance.clientDao().insertClient(Client(fullName = "Anna Smith", discount = 10))
                                 dbInstance.clientDao().insertClient(Client(fullName = "Ivan Ivanov", discount = 15))
+
+                                dbInstance.orderDao().insertOrder(Order(clientId = 1, tourId = 1))
+                                dbInstance.orderDao().insertOrder(Order(clientId = 1, tourId = 2))
+                                dbInstance.orderDao().insertOrder(Order(clientId = 2, tourId = 4))
                             }
                         }
                     }).build()

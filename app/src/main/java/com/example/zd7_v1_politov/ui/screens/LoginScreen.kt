@@ -25,6 +25,7 @@ fun LoginScreen(
     val context = LocalContext.current
     val prefs = context.getSharedPreferences("auth_prefs", Context.MODE_PRIVATE)
 
+    var login by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var selectedRole by remember { mutableStateOf("Client") }
@@ -58,7 +59,16 @@ fun LoginScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text("Login to System", style = MaterialTheme.typography.headlineMedium)
-                    Spacer(modifier = Modifier.height(24.dp))
+                    Spacer(modifier = Modifier.height(20.dp))
+
+                    OutlinedTextField(
+                        value = login,
+                        onValueChange = { login = it },
+                        label = { Text("Login") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
 
                     OutlinedTextField(
                         value = email,
@@ -95,6 +105,10 @@ fun LoginScreen(
 
                     Button(
                         onClick = {
+                            if (login.trim().length < 3) {
+                                Toast.makeText(context, "Login must be at least 3 characters", Toast.LENGTH_SHORT).show()
+                                return@Button
+                            }
                             if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
                                 Toast.makeText(context, "Invalid Email format", Toast.LENGTH_SHORT).show()
                                 return@Button
@@ -105,6 +119,7 @@ fun LoginScreen(
                             }
 
                             prefs.edit().apply {
+                                putString("user_login", login.trim())
                                 putString("user_email", email)
                                 putString("user_role", selectedRole)
                                 apply()

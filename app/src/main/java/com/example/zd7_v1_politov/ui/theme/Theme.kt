@@ -10,25 +10,25 @@ import androidx.compose.ui.graphics.Color
 private val DarkColorScheme = darkColorScheme(
     primary = LightOceanBlue,
     onPrimary = Color.Black,
-    secondary = SoftSunYellow,
+    secondary = LightOceanBlue,
     onSecondary = Color.Black,
-    tertiary = Color(0xFF6EE7B7),
+    tertiary = LightOceanBlue,
     background = DarkBackground,
     surface = DarkSurface,
-    onBackground = Color(0xFFE3E3E3),
-    onSurface = Color(0xFFE3E3E3)
+    onBackground = TextLight,
+    onSurface = TextLight
 )
 
 private val LightColorScheme = lightColorScheme(
     primary = OceanBlue,
     onPrimary = Color.White,
-    secondary = SunYellow,
-    onSecondary = Color.Black,
-    tertiary = PalmGreen,
+    secondary = OceanBlue,
+    onSecondary = Color.White,
+    tertiary = OceanBlue,
     background = LightBackground,
     surface = SurfaceWhite,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F)
+    onBackground = TextDark,
+    onSurface = TextDark
 
     /* Other default colors to override
     background = Color(0xFFFFFBFE),
